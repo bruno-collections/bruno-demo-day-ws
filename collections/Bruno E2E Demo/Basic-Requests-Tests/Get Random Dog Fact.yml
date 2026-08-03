@@ -103,3 +103,539 @@ docs: |-
   	•	Dogs dream just like humans do
   	•	Puppies are born deaf and blind
   	•	Dogs have been human companions for over 15,000 years
+app:
+  enabled: true
+  code: |-
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+        min-height: 100vh;
+      }
+      body.light {
+        background: linear-gradient(to bottom, #cfeaff 0%, #cfeaff 70%, #a8d67a 70%, #7fb84f 100%);
+        color: #222;
+      }
+      body.dark {
+        background: linear-gradient(to bottom, #1a2540 0%, #1a2540 70%, #2a3a1e 70%, #1c2812 100%);
+        color: #eee;
+      }
+
+      .stage {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        min-height: 420px;
+        overflow: hidden;
+      }
+
+      /* Sun / moon */
+      .sun {
+        position: absolute;
+        top: 40px;
+        right: 60px;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: #ffd85e;
+        box-shadow: 0 0 40px #ffd85e;
+      }
+      body.dark .sun {
+        background: #e6e6f0;
+        box-shadow: 0 0 30px #b8b8d8;
+      }
+
+      /* Clouds */
+      .cloud {
+        position: absolute;
+        background: #fff;
+        border-radius: 50px;
+        opacity: 0.9;
+      }
+      body.dark .cloud { background: #3a4560; opacity: 0.6; }
+      .cloud::before, .cloud::after {
+        content: '';
+        position: absolute;
+        background: inherit;
+        border-radius: 50%;
+      }
+      .cloud1 { top: 60px; left: 10%; width: 90px; height: 26px; }
+      .cloud1::before { width: 40px; height: 40px; top: -18px; left: 12px; }
+      .cloud1::after  { width: 30px; height: 30px; top: -12px; left: 48px; }
+      .cloud2 { top: 100px; left: 55%; width: 70px; height: 22px; }
+      .cloud2::before { width: 32px; height: 32px; top: -14px; left: 10px; }
+      .cloud2::after  { width: 24px; height: 24px; top: -8px; left: 36px; }
+
+      /* Ground shadow line */
+      .ground-shadow {
+        position: absolute;
+        bottom: 22vh;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: rgba(0,0,0,0.1);
+      }
+
+      /* Dog container */
+      .dog {
+        position: absolute;
+        bottom: 22vh;
+        left: -220px;
+        width: 200px;
+        height: 140px;
+        transform-origin: bottom center;
+      }
+      .dog.run { animation: runIn 2.4s cubic-bezier(.4,.05,.4,1) forwards; }
+      .dog.arrived { left: 50%; transform: translateX(-50%); }
+
+      @keyframes runIn {
+        0%   { left: -220px; }
+        85%  { left: calc(50% - 100px); }
+        92%  { left: calc(50% - 90px); }
+        100% { left: calc(50% - 100px); }
+      }
+
+      .dog-bob { animation: bob 0.18s ease-in-out infinite; width: 100%; height: 100%; position: relative; }
+      .dog.arrived .dog-bob { animation: idle 1.8s ease-in-out infinite; }
+      @keyframes bob {
+        0%,100% { transform: translateY(0) rotate(-1deg); }
+        50%     { transform: translateY(-6px) rotate(1deg); }
+      }
+      @keyframes idle {
+        0%,100% { transform: translateY(0); }
+        50%     { transform: translateY(-3px); }
+      }
+
+      /* Dog body parts */
+      .body {
+        position: absolute;
+        left: 30px;
+        top: 45px;
+        width: 120px;
+        height: 60px;
+        background: #c9884a;
+        border-radius: 50% 45% 40% 40% / 55% 60% 45% 45%;
+        box-shadow: inset -8px -6px 0 rgba(0,0,0,0.08);
+      }
+      .head {
+        position: absolute;
+        left: 120px;
+        top: 20px;
+        width: 70px;
+        height: 65px;
+        background: #d99a58;
+        border-radius: 45% 55% 45% 55% / 55% 55% 45% 45%;
+      }
+      .snout {
+        position: absolute;
+        left: 168px;
+        top: 55px;
+        width: 34px;
+        height: 24px;
+        background: #e6ac6c;
+        border-radius: 40% 60% 50% 50%;
+      }
+      .nose {
+        position: absolute;
+        left: 194px;
+        top: 55px;
+        width: 10px;
+        height: 8px;
+        background: #2a1a10;
+        border-radius: 50%;
+      }
+      .eye {
+        position: absolute;
+        left: 158px;
+        top: 42px;
+        width: 6px;
+        height: 6px;
+        background: #2a1a10;
+        border-radius: 50%;
+      }
+      .ear {
+        position: absolute;
+        left: 118px;
+        top: 12px;
+        width: 26px;
+        height: 40px;
+        background: #a86a35;
+        border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+        transform-origin: top center;
+        animation: earFlap 0.18s ease-in-out infinite;
+      }
+      .dog.arrived .ear { animation: none; }
+      @keyframes earFlap {
+        0%,100% { transform: rotate(-8deg); }
+        50%     { transform: rotate(12deg); }
+      }
+      .tail {
+        position: absolute;
+        left: 18px;
+        top: 40px;
+        width: 30px;
+        height: 10px;
+        background: #c9884a;
+        border-radius: 40%;
+        transform-origin: right center;
+        animation: tailRun 0.18s ease-in-out infinite;
+      }
+      .dog.arrived .tail { animation: tailWag 0.28s ease-in-out infinite; }
+      @keyframes tailRun {
+        0%,100% { transform: rotate(15deg); }
+        50%     { transform: rotate(-15deg); }
+      }
+      @keyframes tailWag {
+        0%,100% { transform: rotate(20deg); }
+        50%     { transform: rotate(-25deg); }
+      }
+
+      /* Legs */
+      .leg {
+        position: absolute;
+        width: 14px;
+        height: 40px;
+        background: #a86a35;
+        border-radius: 6px;
+        top: 95px;
+        transform-origin: top center;
+      }
+      .leg.fl { left: 130px; animation: legA 0.18s linear infinite; }
+      .leg.fr { left: 148px; animation: legB 0.18s linear infinite; }
+      .leg.bl { left: 50px;  animation: legB 0.18s linear infinite; }
+      .leg.br { left: 68px;  animation: legA 0.18s linear infinite; }
+      .dog.arrived .leg { animation: none; transform: rotate(0); }
+
+      @keyframes legA {
+        0%,100% { transform: rotate(30deg); }
+        50%     { transform: rotate(-30deg); }
+      }
+      @keyframes legB {
+        0%,100% { transform: rotate(-30deg); }
+        50%     { transform: rotate(30deg); }
+      }
+
+      /* Note held in mouth */
+      .note {
+        position: absolute;
+        left: 175px;
+        top: 70px;
+        width: 140px;
+        height: 100px;
+        background: #fffbe6;
+        border: 1px solid #d9c98a;
+        border-radius: 4px;
+        padding: 12px 14px;
+        font-size: 13px;
+        line-height: 1.35;
+        color: #3a2e10;
+        box-shadow: 2px 4px 0 rgba(0,0,0,0.12);
+        transform: rotate(-6deg);
+        opacity: 0;
+        pointer-events: none;
+        font-family: "Bradley Hand", "Comic Sans MS", cursive;
+        transform-origin: center center;
+      }
+      .note::before {
+        content: '';
+        position: absolute;
+        top: 14px;
+        left: 8px;
+        right: 8px;
+        height: 1px;
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 15px, #e6d9a0 15px, #e6d9a0 16px);
+        height: 84px;
+      }
+      .note-content { position: relative; z-index: 1; }
+      .dog.arrived .note { animation: revealNote 0.5s ease-out forwards; animation-delay: 0.1s; }
+      @keyframes revealNote {
+        0%   { opacity: 0; transform: rotate(-6deg) translateY(-6px) scale(0.85); }
+        100% { opacity: 1; transform: rotate(-6deg) translateY(0) scale(1); }
+      }
+
+      /* Fullscreen zoomed note overlay */
+      .note-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: background 0.4s ease, opacity 0.3s ease;
+        z-index: 20;
+      }
+      .note-overlay.show {
+        pointer-events: auto;
+        opacity: 1;
+        background: rgba(0,0,0,0.45);
+      }
+      body.dark .note-overlay.show { background: rgba(0,0,0,0.65); }
+
+      .note-big {
+        position: relative;
+        width: min(560px, 82vw);
+        min-height: 260px;
+        background: #fffbe6;
+        border: 1px solid #d9c98a;
+        border-radius: 10px;
+        padding: 46px 44px 38px;
+        font-family: "Bradley Hand", "Comic Sans MS", cursive;
+        font-size: clamp(20px, 3.2vw, 30px);
+        line-height: 1.5;
+        color: #3a2e10;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.35), 6px 10px 0 rgba(0,0,0,0.15);
+        transform: rotate(-3deg) scale(0.2);
+        opacity: 0;
+        transition: transform 0.55s cubic-bezier(.2,.9,.3,1.25), opacity 0.35s ease;
+      }
+      .note-overlay.show .note-big {
+        transform: rotate(-3deg) scale(1);
+        opacity: 1;
+      }
+      .note-big::before {
+        content: '';
+        position: absolute;
+        top: 46px;
+        left: 30px;
+        right: 30px;
+        bottom: 46px;
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 34px, #e6d9a0 34px, #e6d9a0 35px);
+        pointer-events: none;
+      }
+      .note-big-content { position: relative; z-index: 1; }
+
+      .note-close {
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        background: transparent;
+        color: #6a4a2a;
+        border: none;
+        box-shadow: none;
+        font-size: 22px;
+        font-weight: 700;
+        padding: 4px 10px;
+        cursor: pointer;
+        line-height: 1;
+        z-index: 2;
+      }
+      .note-close:hover { background: rgba(0,0,0,0.06); border-radius: 50%; }
+
+      .note-hint {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 12px;
+        color: #8a7a4a;
+        font-style: italic;
+      }
+
+      /* Controls */
+      .controls {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        z-index: 10;
+      }
+      button {
+        background: #6a4a2a;
+        color: #fff;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+      }
+      button:hover { background: #7d5836; }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      body.dark button { background: #b58a5c; color: #1a1208; }
+      body.dark button:hover { background: #c69968; }
+
+      .status {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.6);
+      }
+      body.dark .status { background: rgba(0,0,0,0.3); }
+
+      .err {
+        color: #b3261e;
+        font-size: 12px;
+        margin-left: 8px;
+      }
+    </style>
+    </head>
+    <body class="light">
+      <div class="stage">
+        <div class="sun"></div>
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="ground-shadow"></div>
+
+        <div class="controls">
+          <button id="fetchBtn">🐾 Fetch a dog fact</button>
+          <span class="status" id="status">Click to summon dog</span>
+          <span class="err" id="err"></span>
+        </div>
+
+        <div class="dog" id="dog">
+          <div class="dog-bob">
+            <div class="tail"></div>
+            <div class="body"></div>
+            <div class="leg bl"></div>
+            <div class="leg br"></div>
+            <div class="leg fl"></div>
+            <div class="leg fr"></div>
+            <div class="head"></div>
+            <div class="ear"></div>
+            <div class="eye"></div>
+            <div class="snout"></div>
+            <div class="nose"></div>
+            <div class="note"><div class="note-content" id="noteContent">A fun dog fact will appear here!</div></div>
+          </div>
+        </div>
+
+        <div class="note-overlay" id="noteOverlay">
+          <div class="note-big">
+            <button class="note-close" id="noteClose" aria-label="Close">×</button>
+            <div class="note-big-content" id="noteBigContent">A fun dog fact will appear here!</div>
+            <div class="note-hint">click anywhere to dismiss</div>
+          </div>
+        </div>
+      </div>
+
+    <script>
+    (function() {
+      const dogEl = document.getElementById('dog');
+      const noteContent = document.getElementById('noteContent');
+      const noteBigContent = document.getElementById('noteBigContent');
+      const overlay = document.getElementById('noteOverlay');
+      const noteClose = document.getElementById('noteClose');
+      const btn = document.getElementById('fetchBtn');
+      const statusEl = document.getElementById('status');
+      const errEl = document.getElementById('err');
+
+      let zoomTimer = null;
+
+      function extractFact(resp) {
+        try {
+          const data = resp && resp.data;
+          if (!data) return null;
+          if (Array.isArray(data.data) && data.data.length) {
+            const first = data.data[0];
+            if (first && first.attributes && first.attributes.body) return first.attributes.body;
+          }
+          if (data.attributes && data.attributes.body) return data.attributes.body;
+          if (typeof data.fact === 'string') return data.fact;
+          return JSON.stringify(data).slice(0, 120);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function showZoom(fact) {
+        noteBigContent.textContent = fact || 'No fact found 🐶';
+        overlay.classList.add('show');
+      }
+
+      function hideZoom() {
+        overlay.classList.remove('show');
+      }
+
+      function playAnimation(fact) {
+        // reset
+        hideZoom();
+        if (zoomTimer) { clearTimeout(zoomTimer); zoomTimer = null; }
+        dogEl.classList.remove('run', 'arrived');
+        void dogEl.offsetWidth;
+        noteContent.textContent = fact || 'No fact found 🐶';
+        dogEl.classList.add('run');
+
+        const onEnd = (e) => {
+          if (e.animationName === 'runIn') {
+            dogEl.classList.add('arrived');
+            dogEl.removeEventListener('animationend', onEnd);
+            // After the reveal-note animation (delay 0.1s + 0.5s), zoom in
+            zoomTimer = setTimeout(() => showZoom(fact), 750);
+          }
+        };
+        dogEl.addEventListener('animationend', onEnd);
+      }
+
+      async function fetchAndAnimate() {
+        errEl.textContent = '';
+        btn.disabled = true;
+        statusEl.textContent = 'Dog is on the way...';
+        hideZoom();
+        dogEl.classList.remove('run', 'arrived');
+        try {
+          const resp = await bru.ctx.submitRequest();
+          const fact = extractFact(resp);
+          statusEl.textContent = 'Special delivery!';
+          playAnimation(fact);
+        } catch (err) {
+          errEl.textContent = '⚠ ' + (err && err.message ? err.message : 'Request failed');
+          statusEl.textContent = 'The dog got distracted.';
+          bru.ctx.log && bru.ctx.log('submitRequest error', err);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener('click', fetchAndAnimate);
+
+      // Dismiss zoom
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target === noteClose) hideZoom();
+      });
+      noteClose.addEventListener('click', hideZoom);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideZoom();
+      });
+
+      function applyTheme(theme) {
+        if (!theme) return;
+        document.body.classList.remove('light', 'dark');
+        document.body.classList.add(theme.mode === 'dark' ? 'dark' : 'light');
+      }
+
+      bru.ctx.onInit = function(ctx) {
+        applyTheme(bru.ctx.theme);
+        const existing = bru.ctx.http && bru.ctx.http.response;
+        const fact = extractFact(existing);
+        if (fact) {
+          statusEl.textContent = 'Special delivery!';
+          playAnimation(fact);
+        }
+      };
+
+      bru.ctx.onThemeChange = applyTheme;
+
+      bru.ctx.http.onResponseChange = function(response) {
+        if (!response) return;
+        const fact = extractFact(response);
+        statusEl.textContent = 'Special delivery!';
+        errEl.textContent = '';
+        playAnimation(fact);
+      };
+    })();
+    </script>
+    </body>
+    </html>
