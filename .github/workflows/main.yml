@@ -22,16 +22,16 @@ jobs:
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Runs a single command using the runners shell
       - name: Run a one-line script
         run: echo GHA Pipeline Execution - Build and Test the repo
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '26'
       
       - name: Install Bruno CLI
         run: npm install -g @usebruno/cli
@@ -41,7 +41,7 @@ jobs:
         run: bru run --env Demo-Env Product\ Update\ Flow --reporter-html ../../reports/results.html --sandbox=developer
       
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ./reports/report.html
